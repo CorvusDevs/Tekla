@@ -501,11 +501,20 @@
     <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
     <script>
         Paddle.Environment.set('production');
-        Paddle.Initialize({ token: "live_56066aaf7cbe507b874f560dbcd" });
+        Paddle.Initialize({
+            token: "live_56066aaf7cbe507b874f560dbcd",
+            eventCallback: function(event) {
+                if (event.name !== "checkout.completed") return;
+                var transactionId = event.data && event.data.transaction_id;
+                if (!transactionId) return;
+                var successUrl = new URL("https://corvusdevs.github.io/Tekla/success.html");
+                successUrl.searchParams.set("txn", transactionId);
+                window.location.assign(successUrl.toString());
+            }
+        });
         function openCheckout() {
             Paddle.Checkout.open({
-                items: [{ priceId: "pri_01kxe8y7sjx2tjqf19jcbrekas", quantity: 1 }],
-                settings: { successUrl: "https://corvusdevs.github.io/Tekla/success" }
+                items: [{ priceId: "pri_01kxe8y7sjx2tjqf19jcbrekas", quantity: 1 }]
             });
         }
         (function(){ var els=document.querySelectorAll('.fade-in'); if(!('IntersectionObserver' in window)){ els.forEach(function(el){el.classList.add('visible');}); return; } var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target);} }); },{threshold:0.12}); els.forEach(function(el){io.observe(el);}); })();
